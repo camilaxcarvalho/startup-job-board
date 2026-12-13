@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Startup roles in New York and remote</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #000000; --muted: #595959; --line: #cccccc; --faint: #f1f1f1;
+  --new: #CC480F; --role: #5B7C83;
+  --sans: "Dovre Social Light", "Dovre Social", Arial, sans-serif;
+  --sans-medium: "Dovre Social Medium", "Dovre Social", Arial, sans-serif;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000; --fg: #ffffff; --muted: #b2b2b2; --line: #4d4d4d; --faint: #1a1a1a;
+    --new: #FFB340; --role: #8FC3CE; color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--sans); font-weight: normal; font-size: 16px; line-height: 1.45;
+}
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 96px; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; }
+h1 { font-size: 28px; font-weight: normal; margin: 0; letter-spacing: -0.01em; }
+.status { color: var(--muted); font-size: 13px; }
+
+/* The trace: 72 hours on one line, now at the right. */
+.trace { margin: 40px 0 8px; }
+.trace svg { display: block; width: 100%; height: 56px; overflow: visible; }
+.trace .axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin: 32px 0 8px; font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--line); }
+.seg button {
+  font: inherit; color: var(--muted); background: none; border: 0; padding: 6px 12px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+select, input[type="search"] {
+  font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); padding: 6px 8px;
+}
+input[type="search"] { min-width: 200px; }
+.key { display: inline-flex; gap: 16px; color: var(--muted); }
+.key span::before { content: ""; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.key .k-new::before { width: 8px; height: 8px; border-radius: 50%; background: var(--new); }
+.key .k-role::before { width: 3px; height: 14px; background: var(--role); }
+
+section h2 { font-family: var(--sans-medium); font-weight: normal; font-size: 16px; margin: 48px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--fg); }
+section h2 .count { font-family: var(--sans); color: var(--muted); }
+
+ol { list-style: none; margin: 0; padding: 0; }
+li.job {
+  display: grid; grid-template-columns: 16px minmax(0, 1.6fr) minmax(0, 1fr) 96px minmax(0, 1fr) 72px;
+  gap: 0 16px; align-items: baseline; padding: 14px 0 14px 12px; border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+}
+li.job.hl { border-left-color: var(--role); }
+.dot { width: 8px; height: 8px; border-radius: 50%; align-self: center; }
+li.job.fresh .dot { background: var(--new); }
+.title a { text-decoration: none; }
+.title a:hover { text-decoration: underline; }
+.role { display: block; color: var(--muted); font-size: 13px; }
+.stage { font-size: 13px; border: 1px solid var(--line); padding: 1px 6px; justify-self: start; white-space: nowrap; }
+.loc, .age { color: var(--muted); font-size: 13px; }
+.age { text-align: right; }
+.empty { color: var(--muted); padding: 24px 0; }
+.note { color: var(--muted); font-size: 13px; margin-top: 48px; }
+
+@media (max-width: 720px) {
+  main { padding-top: 32px; }
+  li.job { grid-template-columns: 16px 1fr auto; row-gap: 4px; }
+  .company { grid-column: 2; }
+  .stage { grid-column: 3; grid-row: 1; }
+  .loc { grid-column: 2; }
+  .age { grid-column: 3; grid-row: 2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trace line.tick { transition: opacity .2s; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Startup roles in New York and remote</h1>
+    <p class="status" id="status" aria-live="polite">Loading…</p>
+  </header>
+
+  <div class="trace" aria-hidden="true">
+    <svg id="trace" viewBox="0 0 1000 56" preserveAspectRatio="none"></svg>
+    <div class="axis"><span>72 hours ago</span><span>48</span><span>24</span><span>Now</span></div>
+  </div>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Roles">
+      <button type="button" data-roles="all" aria-pressed="true">All roles</button>
+      <button type="button" data-roles="hl" aria-pressed="false">BizOps, chief of staff, strategy</button>
+    </div>
+    <div class="seg" role="group" aria-label="Location">
+      <button type="button" data-loc="all" aria-pressed="true">All</button>
+      <button type="button" data-loc="nyc" aria-pressed="false">New York</button>
+      <button type="button" data-loc="remote" aria-pressed="false">Remote</button>
+    </div>
+    <label>Stage <select id="stage"><option value="">All stages</option></select></label>
+    <input type="search" id="q" placeholder="Search title or company" aria-label="Search title or company">
+    <span class="key"><span class="k-new">Last 24 hours</span><span class="k-role">Highlighted role</span></span>
+  </div>
+
+  <section>
+    <h2>Last 24 hours <span class="count" id="c-fresh"></span></h2>
+    <ol id="fresh"></ol>
+  </section>
+  <section>
+    <h2>24 to 72 hours ago <span class="count" id="c-older"></span></h2>
+    <ol id="older"></ol>
+  </section>
+
+  <p class="note" id="note"></p>
+</main>
+
+<script>
+(() => {
+  const REFRESH_MS = 15 * 60 * 1000;
+  const DAY = 24 * 3600e3, WINDOW = 3 * DAY;
+  const STAGE_ORDER = ['Pre-seed', 'Seed', 'Series A', 'Series B', 'Series C', 'Series D+', 'Unknown'];
+  const state = { roles: 'all', loc: 'all', stage: '', q: '' };
+  let data = null;
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+
+  function ago(ms) {
+    const m = Math.max(0, Math.round(ms / 60000));
+    if (m < 60) return m <= 1 ? 'just now' : `${m} min ago`;
+    const h = Math.round(m / 60);
+    return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+  }
+
+  function visible() {
+    const now = Date.now(), q = state.q.trim().toLowerCase();
+    return (data?.jobs || []).filter((j) => {
+      const age = now - Date.parse(j.postedAt);
+      if (!(age >= -DAY && age <= WINDOW)) return false;
+      if (state.roles === 'hl' && !j.role) return false;
+      if (state.loc === 'nyc' && !j.nyc) return false;
+      if (state.loc === 'remote' && !j.remote) return false;
+      if (state.stage && j.stage !== state.stage) return false;
+      if (q && !(`${j.title} ${j.company}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+  }
+
+  function row(j, now) {
+    const li = el('li', 'job');
+    const age = now - Date.parse(j.postedAt);
+    if (age <= DAY) li.classList.add('fresh');
+    if (j.role) li.classList.add('hl');
+    li.append(el('span', 'dot'));
+
+    const t = el('div', 'title');
+    if (/^https:\/\//.test(j.url)) {
+      const a = el('a', null, j.title);
+      a.href = j.url; a.target = '_blank'; a.rel = 'noopener';
+      t.append(a);
+    } else t.append(document.createTextNode(j.title));
+    if (j.role) t.append(el('span', 'role', j.role));
+    li.append(t);
+
+    li.append(el('div', 'company', j.company));
+    li.append(el('span', 'stage', j.stage));
+    li.append(el('div', 'loc', j.location || (j.remote ? 'Remote' : 'New York')));
+    const time = el('time', 'age', ago(age));
+    time.dateTime = j.postedAt;
+    time.title = new Date(j.postedAt).toLocaleString();
+    li.append(time);
+    return li;
+  }
+
+  function drawTrace(jobs, now) {
+    const svg = $('trace'), NS = 'http://www.w3.org/2000/svg';
+    svg.replaceChildren();
+    const line = (x1, y1, x2, y2, stroke, w, cls) => {
+      const l = document.createElementNS(NS, 'line');
+      Object.entries({ x1, y1, x2, y2, stroke, 'stroke-width': w, 'vector-effect': 'non-scaling-stroke' })
+        .forEach(([k, v]) => l.setAttribute(k, v));
+      if (cls) l.setAttribute('class', cls);
+      svg.append(l);
+    };
+    const x = (ms) => 1000 * (1 - Math.min(Math.max(ms, 0), WINDOW) / WINDOW);
+    const cs = getComputedStyle(document.documentElement);
+    const c = (v) => cs.getPropertyValue(v).trim();
+    line(0, 40, 1000, 40, c('--line'), 1);
+    line(x(DAY), 40, 1000, 40, c('--new'), 3);
+    for (const j of jobs) {
+      const px = x(now - Date.parse(j.postedAt));
+      line(px, j.role ? 6 : 24, px, 40, j.role ? c('--role') : c('--muted'), j.role ? 2 : 1, 'tick');
+    }
+  }
+
+  function render() {
+    if (!data) return;
+    const now = Date.now();
+    const jobs = visible();
+    const fresh = jobs.filter((j) => now - Date.parse(j.postedAt) <= DAY);
+    const older = jobs.filter((j) => now - Date.parse(j.postedAt) > DAY);
+
+    for (const [id, list] of [['fresh', fresh], ['older', older]]) {
+      const ol = $(id);
+      ol.replaceChildren(...list.map((j) => row(j, now)));
+      if (!list.length) ol.append(el('li', 'empty', id === 'fresh'
+        ? 'Nothing new in the last 24 hours for these filters.'
+        : 'Nothing from 24 to 72 hours ago for these filters.'));
+      $('c-' + id).textContent = `(${list.length})`;
+    }
+    drawTrace(jobs, now);
+
+    const gen = Date.parse(data.generatedAt);
+    $('status').textContent = `Collected ${ago(now - gen)}. Checks every 15 minutes.`;
+    const failed = data.companiesFailed || [];
+    $('note').textContent =
+      `${data.companiesChecked - failed.length} of ${data.companiesChecked} company boards loaded.` +
+      (failed.length ? ` Couldn’t read: ${failed.map((f) => f.name).join(', ')}. Check their slugs in companies.json.` : '');
+  }
+
+  function fillStages() {
+    const sel = $('stage'), cur = sel.value;
+    const stages = [...new Set((data?.jobs || []).map((j) => j.stage))]
+      .sort((a, b) => (STAGE_ORDER.indexOf(a) + 99) % 99 - (STAGE_ORDER.indexOf(b) + 99) % 99 || a.localeCompare(b));
+    sel.replaceChildren(new Option('All stages', ''), ...stages.map((s) => new Option(s, s)));
+    sel.value = stages.includes(cur) ? cur : '';
+    state.stage = sel.value;
+  }
+
+  async function load() {
+    try {
+      const res = await fetch('data/jobs.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      data = await res.json();
+      fillStages();
+      render();
+    } catch {
+      $('status').textContent = data
+        ? 'Couldn’t reach the latest data. Showing the last copy; trying again in 15 minutes.'
+        : 'No job data yet. Run the “Update job board” workflow in GitHub Actions.';
+    }
+  }
+
+  document.querySelectorAll('[data-roles],[data-loc]').forEach((b) => b.addEventListener('click', () => {
+    const key = b.dataset.roles ? 'roles' : 'loc';
+    state[key] = b.dataset[key];
+    b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    render();
+  }));
+  $('stage').addEventListener('change', (e) => { state.stage = e.target.value; render(); });
+  $('q').addEventListener('input', (e) => { state.q = e.target.value; render(); });
+
+  load();
+  setInterval(load, REFRESH_MS);
+  setInterval(render, 60 * 1000); // keeps ages and the 24-hour split current between refreshes
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && data && Date.now() - Date.parse(data.generatedAt) > REFRESH_MS) load();
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+})();
+</script>
+</body>
+</html>

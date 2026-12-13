@@ -1,0 +1,15 @@
+{
+  "_note": "Starter list. Verify every slug and funding stage before relying on it. ats is one of: greenhouse, lever, ashby. slug is the board name in the company's careers URL.",
+  "companies": [
+    { "name": "Clay",     "ats": "ashby",      "slug": "claylabs",  "stage": "Series C",  "hq": "New York" },
+    { "name": "Modal",    "ats": "ashby",      "slug": "modal",     "stage": "Series B",  "hq": "New York" },
+    { "name": "Ramp",     "ats": "ashby",      "slug": "ramp",      "stage": "Series D+", "hq": "New York" },
+    { "name": "Cursor",   "ats": "ashby",      "slug": "cursor",    "stage": "Series D+", "hq": "San Francisco" },
+    { "name": "Linear",   "ats": "ashby",      "slug": "linear",    "stage": "Series C",  "hq": "Remote" },
+    { "name": "Supabase", "ats": "ashby",      "slug": "supabase",  "stage": "Series D+", "hq": "Remote" },
+    { "name": "Vercel",   "ats": "greenhouse", "slug": "vercel",    "stage": "Series D+", "hq": "Remote" },
+    { "name": "Attentive","ats": "greenhouse", "slug": "attentive", "stage": "Series D+", "hq": "New York" },
+    { "name": "Mercury",  "ats": "greenhouse", "slug": "mercury",   "stage": "Series C",  "hq": "San Francisco" },
+    { "name": "Plaid",    "ats": "lever",      "slug": "plaid",     "stage": "Series D+", "hq": "San Francisco" }
+  ]
+}
